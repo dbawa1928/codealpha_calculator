@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Deepak Bawa Calc | Unit Converter</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+        <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="logo.png">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-start: #06080f;
+            --bg-end: #0d1326;
+            --card-bg: rgba(14, 20, 38, 0.97);
+            --display-bg: #050810;
+            --text-primary: #e8edf8;
+            --text-secondary: #5a6a88;
+            --text-dim: #3a4a68;
+            --btn-bg: #111827;
+            --btn-hover: #1a2540;
+            --btn-shadow: #02040a;
+            --operator-color: #7eb3ff;
+            --equals-bg: #e07c3c;
+            --equals-hover: #f09050;
+            --border: rgba(255,255,255,0.06);
+            --input-bg: #0d1525;
+            --select-bg: #0d1525;
+            --accent: #e07c3c;
+            --accent2: #4a9eff;
+            --tag-bg: rgba(74,158,255,0.12);
+            --result-glow: rgba(224,124,60,0.1);
+        }
+        body.light {
+            --bg-start: #dce8f8;
+            --bg-end: #c8d8f0;
+            --card-bg: rgba(248, 251, 255, 0.98);
+            --display-bg: #eef3fc;
+            --text-primary: #1a2540;
+            --text-secondary: #5a6a88;
+            --text-dim: #9aaac0;
+            --btn-bg: #ffffff;
+            --btn-hover: #f0f5ff;
+            --btn-shadow: #b0c0dc;
+            --operator-color: #2255cc;
+            --equals-bg: #e07c3c;
+            --equals-hover: #f09050;
+            --border: rgba(0,0,0,0.08);
+            --input-bg: #f5f9ff;
+            --select-bg: #f5f9ff;
+            --accent: #e07c3c;
+            --accent2: #2255cc;
+            --tag-bg: rgba(34,85,204,0.08);
+            --result-glow: rgba(224,124,60,0.06);
+        }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(160deg, var(--bg-start) 0%, var(--bg-end) 100%);
+            font-family: 'Syne', system-ui, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 1.5rem 1rem;
+        }
+        .card {
+            background: var(--card-bg);
+            border-radius: 2rem;
+            padding: 1.6rem;
+            max-width: 520px;
+            width: 100%;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5), 0 0 0 1px var(--border), inset 0 1px 0 rgba(255,255,255,0.08);
+        }
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.4rem;
+        }
+        .app-title { font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); letter-spacing: 0.12em; text-transform: uppercase; }
+        .icon-btn {
+            background: var(--btn-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            color: var(--text-secondary);
+            padding: 0.35rem 0.7rem;
+            font-size: 0.78rem;
+            cursor: pointer;
+            font-family: 'Syne', sans-serif;
+            font-weight: 600;
+            transition: 0.15s;
+            text-decoration: none;
+        }
+        .icon-btn:hover { background: var(--btn-hover); color: var(--text-primary); }
+
+        h2 {
+            color: var(--text-primary);
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .section-label {
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: var(--text-dim);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+        }
+
+        /* Category pills */
+        .category-scroll {
+            display: flex;
+            gap: 0.4rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.2rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+        }
+        .category-scroll::-webkit-scrollbar { height: 3px; }
+        .category-scroll::-webkit-scrollbar-track { background: transparent; }
+        .category-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+        .cat-pill {
+            flex-shrink: 0;
+            padding: 0.38rem 0.85rem;
+            border-radius: 2rem;
+            background: var(--btn-bg);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.15s;
+            font-family: 'Syne', sans-serif;
+            letter-spacing: 0.02em;
+        }
+        .cat-pill:hover { background: var(--btn-hover); color: var(--text-primary); }
+        .cat-pill.active { background: var(--accent); color: white; border-color: transparent; }
+
+        /* Input area */
+        .input-group { margin-bottom: 1rem; }
+        .input-row {
+            display: flex;
+            gap: 0.6rem;
+            align-items: stretch;
+        }
+        .num-input {
+            flex: 1;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 0.75rem 1rem;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: 600;
+            outline: none;
+            transition: 0.15s;
+        }
+        .num-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--result-glow); }
+        .num-input::placeholder { color: var(--text-dim); }
+
+        /* Unit selects */
+        .unit-row {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 0.5rem;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .unit-select {
+            background: var(--select-bg);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 0.65rem 0.9rem;
+            color: var(--text-primary);
+            font-family: 'Syne', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+            transition: 0.15s;
+            width: 100%;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a6a88' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            padding-right: 2rem;
+        }
+        .unit-select:focus { border-color: var(--accent2); }
+        .swap-btn {
+            background: var(--btn-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.85rem;
+            padding: 0.6rem 0.7rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.15s;
+            flex-shrink: 0;
+        }
+        .swap-btn:hover { background: var(--btn-hover); color: var(--text-primary); transform: rotate(180deg); }
+
+        /* Convert button */
+        .convert-btn {
+            width: 100%;
+            background: var(--equals-bg);
+            border: none;
+            border-radius: 1.1rem;
+            padding: 0.85rem;
+            color: white;
+            font-family: 'Syne', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.15s;
+            letter-spacing: 0.04em;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+        }
+        .convert-btn:hover { background: var(--equals-hover); }
+        .convert-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.2); }
+
+        /* Result */
+        .result-box {
+            background: var(--display-bg);
+            border: 1px solid var(--border);
+            border-radius: 1.2rem;
+            padding: 1.1rem 1.2rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .result-box::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--result-glow);
+            opacity: 0;
+            transition: 0.3s;
+        }
+        .result-box.flash::before { opacity: 1; }
+        .result-label { font-size: 0.65rem; font-weight: 700; color: var(--text-dim); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.3rem; }
+        .result-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            word-break: break-all;
+            line-height: 1.2;
+        }
+        .result-value.long { font-size: 1.1rem; }
+        .result-equation {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-top: 0.4rem;
+        }
+
+        /* History toggle */
+        .save-row {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.8rem;
+        }
+        .save-row label { font-size: 0.78rem; color: var(--text-secondary); cursor: pointer; font-weight: 600; }
+        .toggle-checkbox {
+            width: 36px; height: 20px;
+            background: var(--btn-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            position: relative;
+            transition: 0.2s;
+            flex-shrink: 0;
+            appearance: none;
+        }
+        .toggle-checkbox::after {
+            content: '';
+            position: absolute;
+            top: 2px; left: 2px;
+            width: 14px; height: 14px;
+            border-radius: 50%;
+            background: var(--text-secondary);
+            transition: 0.2s;
+        }
+        .toggle-checkbox:checked { background: var(--accent); border-color: var(--accent); }
+        .toggle-checkbox:checked::after { left: 18px; background: white; }
+
+        .footer-row { display: flex; gap: 0.5rem; }
+        .footer-btn {
+            flex: 1;
+            text-align: center;
+            padding: 0.5rem;
+            background: var(--btn-bg);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-decoration: none;
+            display: block;
+            transition: 0.15s;
+            font-family: 'Syne', sans-serif;
+        }
+        .footer-btn:hover { background: var(--btn-hover); color: var(--text-primary); }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+            background: #1a2540; color: #e8edf8;
+            padding: 0.55rem 1.2rem; border-radius: 2rem;
+            font-size: 0.8rem; font-family: 'Syne', sans-serif; font-weight: 600;
+            z-index: 9999; pointer-events: none; opacity: 0; transition: opacity 0.25s;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+
+        @media (max-width: 400px) {
+            .result-value { font-size: 1.2rem; }
+            .unit-row { grid-template-columns: 1fr auto 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="topbar">
+        <span class="app-title">Deepak Bawa Calc</span>
+        <a href="index.html" class="icon-btn">← Calculator</a>
+    </div>
+
+    <h2>📐 Unit Converter</h2>
+
+    <div class="section-label">Category</div>
+    <div class="category-scroll" id="categoryScroll"></div>
+
+    <div class="input-group">
+        <div class="section-label">Value</div>
+        <div class="input-row">
+            <input type="number" id="convInput" class="num-input" value="1" step="any" placeholder="Enter value…">
+        </div>
+    </div>
+
+    <div class="section-label">From → To</div>
+    <div class="unit-row">
+        <select id="convFrom" class="unit-select"></select>
+        <button class="swap-btn" id="swapBtn" title="Swap units">⇄</button>
+        <select id="convTo" class="unit-select"></select>
+    </div>
+
+    <button class="convert-btn" id="convertBtn">Convert</button>
+
+    <div class="result-box" id="resultBox">
+        <div class="result-label">Result</div>
+        <div class="result-value" id="resultValue">—</div>
+        <div class="result-equation" id="resultEquation"></div>
+    </div>
+
+    <div class="save-row">
+        <input type="checkbox" class="toggle-checkbox" id="saveToHistory" checked>
+        <label for="saveToHistory">Save conversion to history</label>
+    </div>
+
+    <div class="footer-row">
+        <a href="history.html" class="footer-btn">📜 History</a>
+        <div class="footer-btn" id="themeToggleBtn">🌙 Dark</div>
+    </div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+    // ── Unit definitions ──
+    // All values are multipliers TO the base unit
+    const unitData = {
+        length: {
+            label: "📏 Length",
+            base: "meter",
+            units: {
+                meter: 1,
+                kilometer: 1e-3,
+                centimeter: 100,
+                millimeter: 1000,
+                micrometer: 1e6,
+                nanometer: 1e9,
+                mile: 6.21371e-4,
+                yard: 1.09361,
+                foot: 3.28084,
+                inch: 39.3701,
+                "nautical mile": 5.39957e-4,
+                "light year": 1.057e-16,
+                parsec: 3.2408e-17,
+                furlong: 0.004971,
+                fathom: 0.546807,
+                "astronomical unit": 6.685e-12
+            }
+        },
+        mass: {
+            label: "⚖️ Mass",
+            base: "gram",
+            units: {
+                gram: 1,
+                kilogram: 0.001,
+                milligram: 1000,
+                microgram: 1e6,
+                tonne: 1e-6,
+                pound: 0.00220462,
+                ounce: 0.035274,
+                "short ton": 1.1023e-6,
+                "long ton": 9.842e-7,
+                stone: 1.57473e-4,
+                carat: 5,
+                grain: 15.4324,
+                slug: 6.852e-5
+            }
+        },
+        volume: {
+            label: "🧪 Volume",
+            base: "liter",
+            units: {
+                liter: 1,
+                milliliter: 1000,
+                centiliter: 100,
+                deciliter: 10,
+                "cubic meter": 0.001,
+                "cubic centimeter": 1000,
+                "cubic inch": 61.0237,
+                "cubic foot": 0.035315,
+                gallon: 0.264172,
+                "quart (US)": 1.05669,
+                "pint (US)": 2.11338,
+                cup: 4.22675,
+                "fluid ounce (US)": 33.814,
+                tablespoon: 67.628,
+                teaspoon: 202.884,
+                "gallon (UK)": 0.219969,
+                "pint (UK)": 1.75975,
+                barrel: 0.00628981
+            }
+        },
+        temperature: {
+            label: "🌡️ Temp",
+            base: "celsius",
+            special: true,
+            units: { celsius: "°C", fahrenheit: "°F", kelvin: "K", rankine: "°R", delisle: "°De", newton: "°N", réaumur: "°Ré", rømer: "°Rø" }
+        },
+        area: {
+            label: "📐 Area",
+            base: "sq meter",
+            units: {
+                "sq meter": 1,
+                "sq kilometer": 1e-6,
+                "sq centimeter": 10000,
+                "sq millimeter": 1e6,
+                "sq mile": 3.861e-7,
+                "sq yard": 1.19599,
+                "sq foot": 10.7639,
+                "sq inch": 1550,
+                acre: 2.47105e-4,
+                hectare: 1e-4,
+                "sq nautical mile": 2.9155e-7
+            }
+        },
+        speed: {
+            label: "🚀 Speed",
+            base: "m/s",
+            units: {
+                "m/s": 1,
+                "km/h": 3.6,
+                "mph": 2.23694,
+                "ft/s": 3.28084,
+                knot: 1.94384,
+                "Mach (air)": 0.002939,
+                "speed of light": 3.336e-9,
+                "km/min": 0.06,
+                "mile/min": 0.037282
+            }
+        },
+        time: {
+            label: "⏱️ Time",
+            base: "second",
+            units: {
+                second: 1,
+                millisecond: 1000,
+                microsecond: 1e6,
+                nanosecond: 1e9,
+                minute: 1/60,
+                hour: 1/3600,
+                day: 1/86400,
+                week: 1/604800,
+                fortnight: 1/1209600,
+                month: 1/2628000,
+                year: 1/31536000,
+                decade: 1/315360000,
+                century: 1/3153600000,
+                "Julian year": 1/31557600
+            }
+        },
+        energy: {
+            label: "⚡ Energy",
+            base: "joule",
+            units: {
+                joule: 1,
+                kilojoule: 0.001,
+                megajoule: 1e-6,
+                calorie: 0.239006,
+                kilocalorie: 2.39006e-4,
+                "watt-hour": 2.77778e-4,
+                "kilowatt-hour": 2.77778e-7,
+                "BTU": 9.4782e-4,
+                "electron volt": 6.242e18,
+                "foot-pound": 0.737562,
+                erg: 1e7,
+                therm: 9.4782e-9
+            }
+        },
+        power: {
+            label: "💡 Power",
+            base: "watt",
+            units: {
+                watt: 1,
+                kilowatt: 0.001,
+                megawatt: 1e-6,
+                gigawatt: 1e-9,
+                horsepower: 0.00134102,
+                "BTU/hr": 3.41214,
+                "calorie/sec": 0.239006,
+                "foot-pound/min": 44.2537,
+                "metric horsepower": 0.00135962
+            }
+        },
+        pressure: {
+            label: "🔧 Pressure",
+            base: "pascal",
+            units: {
+                pascal: 1,
+                kilopascal: 0.001,
+                megapascal: 1e-6,
+                bar: 1e-5,
+                millibar: 0.01,
+                atm: 9.8692e-6,
+                psi: 1.45038e-4,
+                torr: 7.50062e-3,
+                mmHg: 7.50062e-3,
+                "in Hg": 2.9530e-4,
+                "kgf/cm²": 1.0197e-5
+            }
+        },
+        force: {
+            label: "💪 Force",
+            base: "newton",
+            units: {
+                newton: 1,
+                kilonewton: 0.001,
+                meganewton: 1e-6,
+                dyne: 100000,
+                "pound-force": 0.224809,
+                "kgf": 0.101972,
+                poundal: 7.23301,
+                "ounce-force": 3.59694
+            }
+        },
+        data: {
+            label: "💾 Data",
+            base: "byte",
+            units: {
+                bit: 8,
+                byte: 1,
+                kilobyte: 1/1024,
+                megabyte: 1/1048576,
+                gigabyte: 1/1073741824,
+                terabyte: 1/1099511627776,
+                petabyte: 1/1.126e15,
+                kibibyte: 1/1024,
+                mebibyte: 1/1048576,
+                gibibyte: 1/1073741824,
+                tebibyte: 1/1099511627776
+            }
+        },
+        angle: {
+            label: "📡 Angle",
+            base: "degree",
+            units: {
+                degree: 1,
+                radian: Math.PI/180,
+                gradian: 10/9,
+                arcminute: 60,
+                arcsecond: 3600,
+                turn: 1/360,
+                "mil (NATO)": 17.7778
+            }
+        },
+        fuel: {
+            label: "⛽ Fuel",
+            base: "km/l",
+            units: {
+                "km/l": 1,
+                "l/100km": null, // special
+                "mpg (US)": 2.35215,
+                "mpg (UK)": 2.82481,
+                "mile/l": 0.621371,
+            },
+            special: false
+        }
+    };
+
+    let currentCategory = 'length';
+
+    // ── Build category pills ──
+    function buildCategories() {
+        const scroll = document.getElementById('categoryScroll');
+        scroll.innerHTML = '';
+        Object.entries(unitData).forEach(([key, data]) => {
+            const pill = document.createElement('button');
+            pill.className = 'cat-pill' + (key === currentCategory ? ' active' : '');
+            pill.textContent = data.label;
+            pill.addEventListener('click', () => {
+                currentCategory = key;
+                document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                buildUnitSelects(key);
+                convertUnits();
+            });
+            scroll.appendChild(pill);
+        });
+    }
+
+    // ── Build unit selects ──
+    function buildUnitSelects(cat) {
+        const fromSel = document.getElementById('convFrom');
+        const toSel = document.getElementById('convTo');
+        const units = Object.keys(unitData[cat].units);
+        const makeOptions = (sel, defaultIdx) => {
+            sel.innerHTML = '';
+            units.forEach((u, i) => {
+                const opt = new Option(u.charAt(0).toUpperCase() + u.slice(1), u);
+                sel.appendChild(opt);
+            });
+            sel.selectedIndex = defaultIdx;
+        };
+        makeOptions(fromSel, 0);
+        makeOptions(toSel, units.length > 1 ? 1 : 0);
+    }
+
+    // ── Temperature conversion ──
+    function convertTemp(val, from, to) {
+        if (from === to) return val;
+        // Convert to celsius first
+        let c;
+        switch(from) {
+            case 'celsius': c = val; break;
+            case 'fahrenheit': c = (val - 32) * 5/9; break;
+            case 'kelvin': c = val - 273.15; break;
+            case 'rankine': c = (val - 491.67) * 5/9; break;
+            case 'delisle': c = 100 - val * 2/3; break;
+            case 'newton': c = val * 100/33; break;
+            case 'réaumur': c = val * 5/4; break;
+            case 'rømer': c = (val - 7.5) * 40/21; break;
+            default: c = val;
+        }
+        // Kelvin check
+        if (to === 'kelvin' && c + 273.15 < 0) return null;
+        // Convert from celsius to target
+        switch(to) {
+            case 'celsius': return c;
+            case 'fahrenheit': return c * 9/5 + 32;
+            case 'kelvin': return c + 273.15;
+            case 'rankine': return (c + 273.15) * 9/5;
+            case 'delisle': return (100 - c) * 3/2;
+            case 'newton': return c * 33/100;
+            case 'réaumur': return c * 4/5;
+            case 'rømer': return c * 21/40 + 7.5;
+            default: return c;
+        }
+    }
+
+    // ── Format result ──
+    function formatResult(num) {
+        if (num === null || isNaN(num)) return null;
+        const abs = Math.abs(num);
+        if (abs === 0) return "0";
+        if (abs >= 1e15 || (abs < 1e-6 && abs > 0)) return num.toExponential(6);
+        if (abs >= 1e9) return (num / 1e9).toFixed(4) + ' ×10⁹';
+        let s = parseFloat(num.toPrecision(10)).toString();
+        if (s.includes('.')) s = s.replace(/\.?0+$/, '');
+        return s;
+    }
+
+    // ── Main convert ──
+    function convertUnits() {
+        const cat = currentCategory;
+        const val = parseFloat(document.getElementById('convInput').value);
+        const from = document.getElementById('convFrom').value;
+        const to = document.getElementById('convTo').value;
+        const resultVal = document.getElementById('resultValue');
+        const resultEq = document.getElementById('resultEquation');
+        const box = document.getElementById('resultBox');
+
+        if (isNaN(val)) {
+            resultVal.textContent = "Enter a number";
+            resultEq.textContent = '';
+            return;
+        }
+
+        let result;
+        if (cat === 'temperature') {
+            result = convertTemp(val, from, to);
+            if (result === null) {
+                resultVal.textContent = "Error: below absolute zero";
+                resultEq.textContent = '';
+                return;
+            }
+        } else {
+            const units = unitData[cat].units;
+            const baseValue = val / units[from];
+            result = baseValue * units[to];
+        }
+
+        const formatted = formatResult(result);
+        if (formatted === null) {
+            resultVal.textContent = "Invalid";
+            return;
+        }
+
+        const fromLabel = from.charAt(0).toUpperCase() + from.slice(1);
+        const toLabel = to.charAt(0).toUpperCase() + to.slice(1);
+        resultVal.textContent = `${formatted} ${to}`;
+        resultVal.classList.toggle('long', formatted.length > 14);
+        resultEq.textContent = `${val} ${fromLabel} = ${formatted} ${toLabel}`;
+
+        // Flash effect
+        box.classList.remove('flash');
+        void box.offsetWidth;
+        box.classList.add('flash');
+        setTimeout(() => box.classList.remove('flash'), 500);
+
+        // Save to history
+        if (document.getElementById('saveToHistory').checked) {
+            saveConversionToHistory(`${val} ${from} → ${to}`, formatted);
+        }
+    }
+
+    function saveConversionToHistory(expr, result) {
+        let history = [];
+        try { history = JSON.parse(localStorage.getItem('calcHistory') || '[]'); } catch(e) {}
+        history.unshift({ expr, result, timestamp: new Date().toLocaleString() });
+        if (history.length > 50) history.pop();
+        localStorage.setItem('calcHistory', JSON.stringify(history));
+    }
+
+    // ── Swap ──
+    document.getElementById('swapBtn').addEventListener('click', () => {
+        const f = document.getElementById('convFrom');
+        const t = document.getElementById('convTo');
+        const tmp = f.value;
+        f.value = t.value;
+        t.value = tmp;
+        // Swap the value with result if possible
+        const resultText = document.getElementById('resultValue').textContent;
+        const num = parseFloat(resultText);
+        if (!isNaN(num)) document.getElementById('convInput').value = num;
+        convertUnits();
+    });
+
+    // ── Live convert ──
+    document.getElementById('convertBtn').addEventListener('click', convertUnits);
+    document.getElementById('convInput').addEventListener('input', convertUnits);
+    document.getElementById('convFrom').addEventListener('change', convertUnits);
+    document.getElementById('convTo').addEventListener('change', convertUnits);
+    document.getElementById('convInput').addEventListener('keydown', e => { if (e.key === 'Enter') convertUnits(); });
+
+    // ── Toast ──
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg; t.style.opacity = '1';
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => t.style.opacity = '0', 1800);
+    }
+
+    // ── Theme ──
+    function initTheme() {
+        if (localStorage.getItem('theme') === 'light') document.body.classList.add('light');
+        updateThemeBtn();
+    }
+    function toggleTheme() {
+        document.body.classList.toggle('light');
+        localStorage.setItem('theme', document.body.classList.contains('light') ? 'light' : 'dark');
+        updateThemeBtn();
+    }
+    function updateThemeBtn() {
+        const btn = document.getElementById('themeToggleBtn');
+        if (btn) btn.textContent = document.body.classList.contains('light') ? '☀️ Light' : '🌙 Dark';
+    }
+    document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+
+    // ── Init ──
+    buildCategories();
+    buildUnitSelects(currentCategory);
+    initTheme();
+    convertUnits();
+</script>
+</body>
+</html>
